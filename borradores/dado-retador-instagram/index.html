@@ -1,0 +1,35 @@
+<!doctype html><html lang="gl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Borrador · O dado retador · @xogo.e.aula</title>
+<style>
+/* Vista previa da publicación de Instagram (borrador) */
+body{margin:0;background:#0c1511;color:#eef4f0;font-family:Inter,system-ui,sans-serif}
+.w{max-width:520px;margin:0 auto;padding:24px 16px 60px}
+.k{font:700 12px system-ui;letter-spacing:.16em;text-transform:uppercase;color:#D9A43C;margin-bottom:10px}
+.post{background:#fff;color:#111;border-radius:14px;overflow:hidden}
+.cab{display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;font-size:14px}
+.av{width:32px;height:32px;border-radius:50%;background:#1E3A2B;color:#D9A43C;display:grid;place-items:center;font-size:11px;font-weight:800}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.car img{width:100%;flex:none;scroll-snap-align:start;display:block}
+.pts{display:flex;justify-content:center;gap:6px;padding:10px}.pts i{width:6px;height:6px;border-radius:50%;background:#ccc}.pts i.on{background:#0095f6}
+.txt{padding:0 14px 16px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.axuda{color:#9fb2a7;font-size:13px;margin-top:12px;text-align:center}
+</style></head><body><div class="w">
+<div class="k">Borrador · sen publicar</div>
+<div class="post"><div class="cab"><div class="av">X·A</div>xogo.e.aula</div>
+<div class="car" id="car"><img src="01.jpg" alt="Portada"><img src="02.jpg" alt="Retos e probas"><img src="03.jpg" alt="Roles e chamada"></div>
+<div class="pts" id="pts"><i class="on"></i><i></i><i></i></div>
+<div class="txt"><b>xogo.e.aula</b> O dado retador: 16 retos para o pavillón, ligados ás probas físicas.
+
+Lanzas o dado na pantalla e sae o reto: mini navette, esponxas como no 4×10, saltos de canguro, luces de cores, semáforo… Cada cor adestra unha capacidade: resistencia, velocidade, saltos e forza, e axilidade.
+
+En grupos de catro: un lanza, dous compiten e un arbitra. Puntos, confeti e roles que rotan en cada quenda.
+
+Só precisas conos e unha pantalla. Queres usalo? Escríbenos por MD.
+
+#EducaciónFísica #EFPrimaria #RecursosEducativos #CondiciónFísica #XogoEAula</div></div>
+<div class="axuda">Desliza as imaxes cara á esquerda</div></div>
+<script>
+// Puntos do carrusel segundo a imaxe visible
+try{const c=document.getElementById('car'),p=[...document.querySelectorAll('#pts i')];
+c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/c.clientWidth);p.forEach((e,k)=>e.classList.toggle('on',k===i))});}catch(e){console.error(e)}
+</script></body></html>
