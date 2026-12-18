@@ -11,6 +11,25 @@
 const COOKIE = "espazo_diego";
 const RUTA_ENTRAR = "/diego/__entrar";
 const DURACION = 60 * 60 * 24 * 30; // 30 días
+const PASE = "porta_pase";            // pase dun só uso para abrir unha páxina
+const PASE_SEG = 60;                  // segundos que vale o pase tras meter o contrasinal
+
+// Clave da páxina sen variantes: /x.html, /x, /x/ e /x/index.html son a mesma
+function chavePaxina(ruta) {
+  let r = String(ruta || "/").split(/[?#]/)[0];
+  r = r.replace(/\/index(\.html)?$/, "/").replace(/\.html$/, "").replace(/\/+$/, "");
+  return r || "/";
+}
+async function valorPase(segredo, ruta) {
+  return sha256("pase::" + segredo + "::" + chavePaxina(ruta));
+}
+// Unha páxina que se abre no navegador (non un fetch, imaxe, script nin iframe interno)
+function abreDocumento(request) {
+  if (request.method !== "GET" || request.headers.get("X-Vista")) return false;
+  const dest = request.headers.get("Sec-Fetch-Dest");
+  if (dest) return dest === "document";
+  return (request.headers.get("Accept") || "").includes("text/html");
+}
 
 // Páxinas de /diego/ que quedan abertas (xa teñen a súa propia porta e
 // a ligazón está compartida co profesorado)
@@ -112,21 +131,34 @@ export async function onRequest(context) {
       const destino = destinoSeguro(form.get("volver"));
       if (HASH_CLAVE && await sha256("espazo-diego::" + clave) === HASH_CLAVE) {
         const token = await sha256("espazo-diego-sesion::" + clave);
-        return new Response(null, {
-          status: 303,
-          headers: {
-            "Location": destino,
-            "Set-Cookie": `${COOKIE}=${token}; Path=/; Max-Age=${DURACION}; HttpOnly; Secure; SameSite=Lax`,
-            "Cache-Control": "no-store"
-          }
-        });
+        const h = new Headers({ "Location": destino, "Cache-Control": "no-store" });
+        h.append("Set-Cookie", `${COOKIE}=${token}; Path=/; Max-Age=${DURACION}; HttpOnly; Secure; SameSite=Lax`);
+        h.append("Set-Cookie", `${PASE}=${await valorPase(HASH_TOKEN, destino)}; Path=/; Max-Age=${PASE_SEG}; HttpOnly; Secure; SameSite=Lax`);
+        return new Response(null, { status: 303, headers: h });
       }
       return paxinaEntrada(destino, true);
     }
 
     // Sesión válida → servir o ficheiro
     const token = lerCookie(request, COOKIE);
-    if (HASH_TOKEN && token && await sha256(token) === HASH_TOKEN) return borrarPc ? conCookie(await next(), borrarPc) : next();
+    if (HASH_TOKEN && token && await sha256(token) === HASH_TOKEN) {
+      // Cada recurso pide o contrasinal ao abrilo: unha páxina que se abre (documento)
+      // só se serve co pase dun só uso desa mesma páxina. Imaxes, scripts e
+      // fetch internos abóndalles coa sesión.
+      if (abreDocumento(request)) {
+        const pase = lerCookie(request, PASE);
+        if (!pase || pase !== await valorPase(HASH_TOKEN, url.pathname)) return paxinaEntrada(url.pathname + url.search, false);
+        const resposta = await next();
+        // Se Pages redirixe (p. ex. .html → sen .html) o pase segue valendo para o destino
+        if (resposta.status >= 300 && resposta.status < 400) return resposta;
+        const r = new Response(resposta.body, resposta);
+        r.headers.append("Set-Cookie", `${PASE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
+        r.headers.set("Cache-Control", "no-store");
+        if (borrarPc) r.headers.append("Set-Cookie", borrarPc);
+        return r;
+      }
+      return borrarPc ? conCookie(await next(), borrarPc) : next();
+    }
 
     return paxinaEntrada(url.pathname + url.search, false);
   } catch (e) {
