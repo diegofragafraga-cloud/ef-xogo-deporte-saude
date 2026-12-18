@@ -1,4 +1,4 @@
-// Pages Function · porta con contrasinal para o espazo de Diego (/diego/* e /m/diego/*)
+// Pages Function · porta con contrasinal para o espazo de Diego (/diego/*, /m/diego/*, /patios-dins/* e /reclamacions/*)
 // e redirección dos teléfonos á versión móbil (/m/).
 // A comprobación faise no SERVIDOR: sen a cookie de sesión non se entrega
 // ningún ficheiro de /diego/, aínda que alguén mire o código da páxina.
@@ -27,16 +27,20 @@ function lerCookie(request, nome) {
   return par ? decodeURIComponent(par.slice(nome.length + 1)) : "";
 }
 
+// Recursos do espazo de Diego que viven fóra de /diego/ (tamén levan porta)
+const EXTRA = ["/patios-dins", "/reclamacions"];
+const enExtra = ruta => EXTRA.some(e => ruta === e || ruta.startsWith(e + "/"));
+
 function protexida(ruta) {
   const enDiego = ruta === "/diego" || ruta.startsWith("/diego/") ||
-                  ruta === "/m/diego" || ruta.startsWith("/m/diego/");
+                  ruta === "/m/diego" || ruta.startsWith("/m/diego/") || enExtra(ruta);
   if (!enDiego) return false;
   return !ABERTAS.some(a => ruta === a || ruta === a + ".html");
 }
 
 // Destino seguro tras entrar: só rutas internas de /diego/ ou /m/diego/
 function destinoSeguro(valor) {
-  return typeof valor === "string" && (valor.startsWith("/diego") || valor.startsWith("/m/diego")) &&
+  return typeof valor === "string" && (valor.startsWith("/diego") || valor.startsWith("/m/diego") || enExtra(valor.split(/[?#]/)[0])) &&
     !valor.startsWith("//") ? valor : "/diego/";
 }
 
