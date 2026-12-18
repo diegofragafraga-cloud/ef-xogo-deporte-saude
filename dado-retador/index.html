@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O dado retador · Educación Física</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2720%27 height=%2720%27 x=%272%27 y=%272%27 rx=%275%27 fill=%27%23e0a21b%27/%3E%3Ccircle cx=%278%27 cy=%278%27 r=%271.8%27 fill=%27%230c1511%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%271.8%27 fill=%27%230c1511%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%271.8%27 fill=%27%230c1511%27/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Paleta: cores das zonas (azul, verde, mostaza, rosa) sobre fondo escuro */
+:root{
+  --bg:#0c1511; --panel:#15221c; --panel2:#1c2c24; --line:#27392f; --txt:#eef4f0; --sub:#9fb2a7;
+  --res:#40916c; --vel:#d94c7a; --sal:#e0a21b; --axi:#3b82c4; --cara:#f6f3ea; --pip:#0c1511;
+  --acc:var(--sal);
+  --disp:"Bricolage Grotesque",system-ui,sans-serif; --body:Inter,system-ui,sans-serif;
+}
+body.claro{ --bg:#f3efe6; --panel:#ffffff; --panel2:#f7f4ec; --line:#e2dccd; --txt:#1e3a2b; --sub:#5d6f64; --cara:#ffffff; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--body);background:var(--bg);color:var(--txt);transition:background .3s}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+svg.l{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:1280px;margin:0 auto;padding:22px 24px 28px;display:grid;gap:20px;min-height:100%;
+  grid-template-rows:auto auto 1fr auto}
+
+/* Cabeceira */
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font:800 2.1rem/1 var(--disp);letter-spacing:-.02em}
+h1 span{color:var(--acc);transition:color .3s}
+.sub{color:var(--sub);font-size:.95rem;margin-top:4px}
+.ferr{display:flex;gap:8px}
+.icono{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--panel)}
+.icono:hover{border-color:var(--acc)}
+
+/* Categorías */
+.cats{display:flex;gap:10px;flex-wrap:wrap}
+.cat{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:.95rem;transition:.2s}
+.cat .p{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.cat.on{background:var(--c);border-color:var(--c);color:#fff}
+.cat.on .p{background:#fff}
+
+/* Zona central */
+.centro{display:grid;grid-template-columns:minmax(280px,400px) 1fr;gap:22px;align-items:stretch}
+.mesa{background:var(--panel);border:1px solid var(--line);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px 20px;position:relative;overflow:hidden}
+.mesa::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,var(--acc) 0%,transparent 65%);opacity:.18;transition:background .4s}
+.escena{width:200px;height:200px;perspective:900px;cursor:pointer;position:relative}
+.cubo{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.2,.7,.25,1.05)}
+.cara{position:absolute;inset:0;border-radius:30px;background:var(--cara);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:30px;
+  box-shadow:inset 0 0 0 5px var(--acc),inset 0 -10px 24px rgba(0,0,0,.12);backface-visibility:hidden;transition:box-shadow .4s}
+.pip{width:32px;height:32px;border-radius:50%;background:var(--pip);place-self:center;visibility:hidden;box-shadow:inset 0 3px 4px rgba(255,255,255,.25)}
+.pip.on{visibility:visible}
+.c1{transform:translateZ(100px)} .c6{transform:rotateY(180deg) translateZ(100px)}
+.c3{transform:rotateY(90deg) translateZ(100px)} .c4{transform:rotateY(-90deg) translateZ(100px)}
+.c5{transform:rotateX(90deg) translateZ(100px)} .c2{transform:rotateX(-90deg) translateZ(100px)}
+.sombra{width:170px;height:22px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(6px);margin-top:-6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 28px;border-radius:16px;font:800 1.2rem var(--disp);background:var(--acc);color:#fff;transition:transform .1s,filter .2s;position:relative}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.axuda{color:var(--sub);font-size:.85rem;position:relative}
+
+/* Tarxeta do reto */
+.reto{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:30px 32px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.reto .banda{position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--cc,var(--line));transition:background .3s}
+.etq{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;font-weight:700;font-size:.85rem;background:var(--cc,var(--panel2));color:#fff}
+.chip.proba{background:transparent;color:var(--txt);border:2px dashed var(--cc,var(--line))}
+.chip svg.l{width:16px;height:16px}
+.titulo{display:flex;align-items:center;gap:22px}
+.num{font:800 6rem/.9 var(--disp);color:var(--cc,var(--acc));min-width:80px;text-align:center}
+.reto h2{font:800 2.6rem/1.05 var(--disp);letter-spacing:-.02em}
+.reto p.d{color:var(--sub);font-size:1.55rem;line-height:1.45;max-width:760px;position:relative}
+.marca{position:absolute;right:-30px;bottom:-40px;color:var(--cc,var(--line));opacity:.1;pointer-events:none}
+.marca svg.l{width:340px;height:340px;stroke-width:1.5}
+.xog .nm:empty::before{content:'Escribe o nome';color:var(--sub);font-weight:500}
+.reto p.d b{color:var(--txt)}
+.reto p.d b.azul{color:var(--axi)} .reto p.d b.mostaza{color:var(--sal)}
+.accion{margin-top:auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.reloxo{font:800 3.4rem/1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.estado{color:var(--sub);font-weight:600}
+.gana{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.gana .btn{font-size:1.05rem;padding:14px 22px}
+
+/* Xogadores e marcador */
+.pe{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.xog{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:14px;transition:.25s}
+.xog .av{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:800 1.4rem var(--disp);color:#fff;flex:none}
+.xog .nm{font-weight:700;font-size:1.05rem;outline:none;border-radius:6px;padding:0 4px;min-width:40px}
+.xog .nm:focus{background:var(--panel2)}
+.xog .rol{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:.85rem;margin-top:3px}
+.xog .rol svg.l{width:15px;height:15px}
+.xog .pts{margin-left:auto;font:800 2rem var(--disp);font-variant-numeric:tabular-nums}
+.xog.comp{border-color:var(--acc)}
+.xog.comp .rol{color:var(--acc)}
+.xog.bump .pts{animation:bump .6s}
+@keyframes bump{40%{transform:scale(1.6);color:var(--acc)}}
+.rodape{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:.85rem;gap:10px;flex-wrap:wrap}
+.rodape button{display:inline-flex;align-items:center;gap:6px;color:var(--sub);font-weight:600}
+.rodape button:hover{color:var(--txt)}
+
+/* Pantalla completa de estímulos (conta atrás, luces, XA!, semáforo) */
+#capa{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0c1511;color:#fff;text-align:center;transition:background .12s}
+#capa.on{display:flex}
+#capa .grande{font:800 min(38vw,34vh)/1 var(--disp);letter-spacing:-.04em}
+#capa .medio{font:800 min(12vw,11vh)/1 var(--disp)}
+#capa .peq{font:600 1.4rem var(--body);opacity:.85}
+#capa .frecha svg{width:min(30vw,30vh);height:min(30vw,30vh);stroke-width:2.6}
+#capa .pechar{position:absolute;top:18px;right:18px;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.15);display:grid;place-items:center;color:#fff}
+.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+canvas#confeti{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+@media (max-width:860px){
+  .centro{grid-template-columns:1fr}
+  .pe{grid-template-columns:repeat(2,1fr)}
+  .reto h2{font-size:2rem}.num{font-size:4.5rem}
+  h1{font-size:1.7rem}
+  .app{padding:16px 14px 22px;gap:16px}
+  .centro>*,.pe>*{min-width:0}
+  .reto{padding:24px 22px}.reto p.d{font-size:1.2rem}
+  .xog{padding:10px 12px;gap:10px}.xog .av{width:36px;height:36px;font-size:1.1rem;border-radius:10px}
+  .xog .nm{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xog .pts{font-size:1.5rem}
+  .xog .nm:empty::before{content:'Nome'}
+  .rodape span:nth-child(2){display:none}
+}
+body{overflow-x:hidden}
+@media print{ #capa,canvas{display:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>O dado <span>retador</span></h1>
+      <div class="sub">Retos de cono a cono · Grupos de catro: un lanza, dous compiten e un arbitra</div>
+    </div>
+    <div class="ferr">
+      <button class="icono" id="bSon" aria-label="Activar ou silenciar o son"></button>
+      <button class="icono" id="bPantalla" aria-label="Pantalla completa"></button>
+      <button class="icono" id="bTema" aria-label="Cambiar tema"></button>
+    </div>
+  </header>
+
+  <nav class="cats" id="cats" aria-label="Tipo de reto"></nav>
+
+  <main class="centro">
+    <section class="mesa">
+      <div class="escena" id="escena" role="button" tabindex="0" aria-label="Lanzar o dado">
+        <div class="cubo" id="cubo"></div>
+      </div>
+      <div class="sombra"></div>
+      <button class="btn" id="bLanzar"></button>
+      <div class="axuda">Toca o dado ou preme a barra espazadora</div>
+    </section>
+
+    <section class="reto" id="reto" aria-live="polite">
+      <div class="banda"></div><div class="marca" id="marca"></div>
+      <div class="etq" id="etq"></div>
+      <div class="titulo"><div class="num" id="num">?</div><h2 id="nome">Preparados?</h2></div>
+      <p class="d" id="desc">Escolle o tipo de reto e lanza o dado. O número marca as viaxes, os segundos ou os estímulos do reto.</p>
+      <div class="accion" id="accion"></div>
+    </section>
+  </main>
+
+  <div>
+    <section class="pe" id="xogadores"></section>
+    <div class="rodape" style="margin-top:12px">
+      <span id="quenda">Quenda 1</span>
+      <span>Toca un nome para cambialo</span>
+      <button id="bReiniciar"></button>
+    </div>
+  </div>
+</div>
+
+<div id="capa"></div>
+<canvas id="confeti"></canvas>
+
+<script>
+// ---------- Iconas Lucide (SVG inline) ----------
+const I = (d)=>`<svg class="l" viewBox="0 0 24 24">${d}</svg>`;
+const ICO = {
+  moon:I('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'),
+  sun:I('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'),
+  vol:I('<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5Z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/>'),
+  mute:I('<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>'),
+  max:I('<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>'),
+  dice:I('<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/>'),
+  run:I('<circle cx="17" cy="4" r="2"/><path d="M15.59 5.41 13 8l-3-1-4 3"/><path d="m14 14 2 2v5"/><path d="M9 21l2-6 3-3-1-4"/>'),
+  hand:I('<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'),
+  play:I('<polygon points="6 3 20 12 6 21 6 3"/>'),
+  stop:I('<rect width="14" height="14" x="5" y="5" rx="2"/>'),
+  trophy:I('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'),
+  equal:I('<line x1="5" x2="19" y1="9" y2="9"/><line x1="5" x2="19" y1="15" y2="15"/>'),
+  reset:I('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'),
+  x:I('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+  heart:I('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>'),
+  zap:I('<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>'),
+  up:I('<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>'),
+  bulb:I('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'),
+  all:I('<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>'),
+  target:I('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'),
+  left:I('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>'),
+  right:I('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>')
+};
+
+// ---------- Categorías e retos ----------
+const CATS = {
+  todo:{nome:'Todos', cor:'#7a8f84', ico:'all'},
+  res:{nome:'Resistencia', cor:'#40916c', ico:'heart'},
+  vel:{nome:'Velocidade', cor:'#d94c7a', ico:'zap'},
+  sal:{nome:'Saltos e forza', cor:'#e0a21b', ico:'up'},
+  axi:{nome:'Axilidade e reacción', cor:'#3b82c4', ico:'bulb'}
+};
+const pl = (n,s,p)=> n===1 ? s : p;
+// tipo: crono (cronómetro), tempo (conta atrás), navette (pitidos), luces, reaccion, semaforo
+// val(n): cantidade que usa o modo (segundos ou estímulos); proba: proba física coa que se liga
+const RETOS = [
+  {cat:'res', nome:'Mini navette', tipo:'navette', val:n=>n*3, proba:'Course-navette',
+   txt:n=>`<b>${n*3} viaxes</b> de cono a cono ao ritmo dos pitidos. Cada pitido, unha viaxe… e cada vez máis rápido!`},
+  {cat:'res', nome:'Tres minutos express', tipo:'tempo', val:n=>n*20, proba:'Tres minutos',
+   txt:n=>`Corre <b>${n*20} segundos</b> arredor dos conos ao teu ritmo, sen parar. Gaña quen dea máis voltas.`},
+  {cat:'res', nome:'Ida suave, volta a tope', tipo:'crono', proba:'Course-navette',
+   txt:n=>`<b>${n*2} viaxes</b>: á ida trotando suave, á volta a tope. Aprende a cambiar de ritmo.`},
+  {cat:'res', nome:'Skipping sen fin', tipo:'crono', proba:'Tres minutos',
+   txt:n=>`<b>${n*2} viaxes</b> con xeonllos arriba, á altura da cadeira, sen parar.`},
+  {cat:'vel', nome:'Esponxas voadoras', tipo:'crono', proba:'Velocidade 4×10 m',
+   txt:n=>`Leva <b>${n} ${pl(n,'esponxa','esponxas')}</b> dun cono ao outro, dunha en unha. Como no 4×10!`},
+  {cat:'vel', nome:'Vai e volve', tipo:'crono', proba:'Velocidade 10×5 m',
+   txt:n=>`<b>${n*2} tramos</b> entre as dúas liñas, pisando a liña en cada cambio.`},
+  {cat:'vel', nome:'Saída ao sinal', tipo:'reaccion', val:n=>n, proba:'Velocidade 20 m',
+   txt:n=>`<b>${n} ${pl(n,'saída','saídas')}</b>. Sentados de costas ao cono: cando a pantalla diga <b>XA!</b>, érguete e sprint ao cono.`},
+  {cat:'vel', nome:'Pés rápidos', tipo:'tempo', val:n=>n*5, proba:'Velocidade de reacción',
+   txt:n=>`Pés rápidos no sitio durante <b>${n*5} segundos</b>. Ao pitido final, sprint ao cono. Quen chega antes?`},
+  {cat:'sal', nome:'Canguro', tipo:'crono', proba:'Salto de lonxitude',
+   txt:n=>`<b>${n} ${pl(n,'viaxe','viaxes')}</b> só con saltos a pés xuntos. Cae sen apoiar as mans.`},
+  {cat:'sal', nome:'Toca o ceo', tipo:'crono', proba:'Salto vertical',
+   txt:n=>`<b>${n*2} saltos</b> no sitio, tocando o máis alto que poidas. Despois, sprint ao cono.`},
+  {cat:'sal', nome:'Pata coxa', tipo:'crono', proba:'Equilibrio',
+   txt:n=>`<b>${n} ${pl(n,'viaxe','viaxes')}</b>: á ida cun pé e á volta co outro.`},
+  {cat:'sal', nome:'Oso forte', tipo:'crono', proba:'Forza de prensión',
+   txt:n=>`<b>${n} ${pl(n,'viaxe','viaxes')}</b> a catro patas, con mans e pés e sen apoiar os xeonllos.`},
+  {cat:'axi', nome:'Luces de cores', tipo:'luces', val:n=>n*2, proba:'Axilidade luces',
+   txt:n=>`Un cono <b class="azul">azul</b> á esquerda e un <b class="mostaza">mostaza</b> á dereita. Cando se acenda a pantalla, toca o cono desa cor e volve ao centro. <b>${n*2} luces.</b>`},
+  {cat:'axi', nome:'Semáforo', tipo:'semaforo', val:n=>n*3, proba:'Axilidade reactiva',
+   txt:n=>`<b>${n*3} cambios</b>. Verde: corre. Amarelo: camiña. Vermello: estatua! Quen se move en vermello, perde.`},
+  {cat:'axi', nome:'Estatua', tipo:'tempo', val:n=>n*5, proba:'Equilibrio',
+   txt:n=>`Á pata coxa sobre a liña durante <b>${n*5} segundos</b>. Se tocas o chan, pérdelo.`},
+  {cat:'axi', nome:'Cangrexo lateral', tipo:'crono', proba:'Velocidade 4×10 m',
+   txt:n=>`<b>${n*2} viaxes</b> de lado, sen cruzar os pés. Á volta, mira cara ao outro lado.`}
+];
+
+// ---------- Estado ----------
+const CLAVE = 'dado-retador-v3';
+let est = {cat:'todo', son:true, claro:false, quenda:0, nomes:['','','',''], pts:[0,0,0,0]};
+try{ const g = JSON.parse(localStorage.getItem(CLAVE)||'null'); if(g) est = Object.assign(est,g); }catch(e){ console.warn('Sen localStorage:', e); }
+function gardar(){ try{ localStorage.setItem(CLAVE, JSON.stringify(est)); }catch(e){ console.warn(e); } }
+
+let fase = 'inicio';           // inicio · lanzado · correndo · gañador
+let reto = null, n = 0, ultimo = -1, rodando = false;
+let timers = [];
+const $ = id => document.getElementById(id);
+function limpar(){ timers.forEach(t=>{clearTimeout(t);clearInterval(t)}); timers=[]; }
+const espera = (f,ms)=>{ const t=setTimeout(f,ms); timers.push(t); return t; };
+
+// ---------- Son (Web Audio) ----------
+let ac = null;
+function son(freq=880, dur=.12, tipo='sine', vol=.25, cando=0){
+  if(!est.son) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + cando;
+    o.type = tipo; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){ console.warn('Son non dispoñible:', e); }
+}
+const fanfarria = ()=>[523,659,784,1047].forEach((f,i)=>son(f,.22,'triangle',.25,i*.11));
+const pitido = ()=>son(1046,.18,'square',.18);
+
+// ---------- Dado 3D ----------
+const CARAS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const ROT = {1:[0,0],6:[0,180],3:[0,-90],4:[0,90],5:[-90,0],2:[90,0]};
+let voltas = 0;
+(function construirDado(){
+  $('cubo').innerHTML = [1,2,3,4,5,6].map(c=>`<div class="cara c${c}">${
+    Array.from({length:9},(_,i)=>`<span class="pip ${CARAS[c].includes(i)?'on':''}"></span>`).join('')}</div>`).join('');
+})();
+function amosarCara(v, xirar){
+  voltas += xirar ? 2 : 0;
+  const [x,y] = ROT[v];
+  $('cubo').style.transform = `rotateX(${x + voltas*360}deg) rotateY(${y + voltas*360 + (xirar?720:0)}deg)`;
+}
+
+// ---------- Pintar ----------
+function pintarCats(){
+  $('cats').innerHTML = Object.entries(CATS).map(([k,c])=>
+    `<button class="cat ${est.cat===k?'on':''}" data-k="${k}" style="--c:${c.cor}"><span class="p"></span>${c.nome}</button>`).join('');
+  $('cats').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{
+    if(fase==='correndo') return;
+    est.cat=b.dataset.k; gardar(); pintarCats(); son(660,.06,'sine',.12);
+  });
+}
+function cor(){ return reto ? CATS[reto.cat].cor : CATS.sal.cor; }
+function pintarCor(){ document.documentElement.style.setProperty('--acc', cor()); $('reto').style.setProperty('--cc', reto?cor():''); }
+
+const nomeDe = x => est.nomes[x] || ('Xogador '+'ABCD'[x]);
+const ROLES = [['Lanza','dice'],['Compite','run'],['Compite','run'],['Arbitra','hand']];
+const CORES_XOG = ['#3b82c4','#40916c','#e0a21b','#d94c7a'];
+function xogadorEn(rol){ return (rol - est.quenda%4 + 4) % 4; } // índice de xogador que ten ese rol
+function rolDe(x){ return (x + est.quenda) % 4; }               // rol que ten o xogador x
+function pintarXogadores(){
+  $('xogadores').innerHTML = est.nomes.map((nm,x)=>{
+    const r = ROLES[rolDe(x)];
+    return `<div class="xog ${r[0]==='Compite'?'comp':''}" id="x${x}">
+      <div class="av" style="background:${CORES_XOG[x]}">${'ABCD'[x]}</div>
+      <div><div class="nm" contenteditable="true" spellcheck="false" data-x="${x}">${nm}</div>
+      <div class="rol">${ICO[r[1]]}${r[0]}</div></div>
+      <div class="pts">${est.pts[x]}</div></div>`;
+  }).join('');
+  $('xogadores').querySelectorAll('.nm').forEach(e=>{
+    e.onkeydown = ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); e.blur(); } ev.stopPropagation(); };
+    e.onblur = ()=>{ const v=e.textContent.trim().slice(0,14); est.nomes[+e.dataset.x]=v; gardar(); pintarXogadores(); };
+  });
+  $('quenda').textContent = 'Quenda ' + (est.quenda+1);
+}
+function competidores(){ return [0,1,2,3].filter(x=>ROLES[rolDe(x)][0]==='Compite'); }
+
+function pintarReto(){
+  pintarCor();
+  if(!reto) return;
+  const c = CATS[reto.cat];
+  $('etq').innerHTML = `<span class="chip">${ICO[c.ico]}${c.nome}</span><span class="chip proba">${ICO.target}Adestra para: ${reto.proba}</span>`;
+  $('num').textContent = n;
+  $('marca').innerHTML = ICO[c.ico];
+  $('nome').textContent = reto.nome;
+  $('desc').innerHTML = reto.txt(n);
+  $('num').classList.remove('pop'); void $('num').offsetWidth; $('num').classList.add('pop');
+}
+
+function pintarAccion(html){ $('accion').innerHTML = html; }
+function botonsInicio(){
+  const etq = {crono:'Comezar (con cronómetro)', tempo:'Comezar a conta atrás', navette:'Comezar os pitidos',
+               luces:'Acender as luces', reaccion:'Comezar as saídas', semaforo:'Acender o semáforo'}[reto.tipo];
+  pintarAccion(`<button class="btn" id="bComezar">${ICO.play}${etq}</button>`);
+  $('bComezar').onclick = comezar;
+}
+
+// ---------- Lanzar ----------
+function lanzar(){
+  if(rodando || fase==='correndo') return;
+  rodando = true; limpar();
+  try{
+    const lista = RETOS.map((r,i)=>i).filter(i=>est.cat==='todo' || RETOS[i].cat===est.cat);
+    let k; do{ k = lista[Math.floor(Math.random()*lista.length)]; }while(lista.length>1 && k===ultimo);
+    ultimo = k;
+    const v = 1 + Math.floor(Math.random()*6);
+    // Son de dado rodando
+    for(let i=0;i<9;i++) son(180+Math.random()*120,.05,'triangle',.18,i*.09);
+    amosarCara(v, true);
+    $('bLanzar').disabled = true;
+    espera(()=>{
+      reto = RETOS[k]; n = v; fase='lanzado'; rodando=false;
+      $('bLanzar').disabled = false;
+      son(784,.15,'sine',.25); son(1175,.25,'sine',.2,.1);
+      pintarReto(); botonsInicio();
+    }, 1100);
+  }catch(e){ console.error('Erro ao lanzar:', e); rodando=false; $('bLanzar').disabled=false; }
+}
+
+// ---------- Capa de pantalla completa ----------
+const capa = $('capa');
+function capaOn(html, fondo='#0c1511'){
+  capa.style.background = fondo;
+  capa.innerHTML = html + `<button class="pechar" id="bPechar" aria-label="Parar">${ICO.x}</button>`;
+  capa.classList.add('on');
+  $('bPechar').onclick = ()=>{ limpar(); capaOff(); fin(); };
+}
+function capaOff(){ capa.classList.remove('on'); capa.innerHTML=''; }
+
+function contaAtras(despois){
+  let k = 3;
+  const paso = ()=>{
+    if(k>0){ capaOn(`<div class="grande pop">${k}</div><div class="peq">${reto.nome}</div>`, '#0c1511'); son(660,.15,'sine',.3); k--; espera(paso, 800); }
+    else { capaOn(`<div class="grande pop">XA!</div>`, cor()); son(1320,.35,'square',.22); espera(despois, 600); }
+  };
+  paso();
+}
+
+// ---------- Modos ----------
+function comezar(){
+  fase='correndo'; limpar();
+  try{
+    ({crono:modoCrono, tempo:modoTempo, navette:modoNavette, luces:modoLuces, reaccion:modoReaccion, semaforo:modoSemaforo})[reto.tipo]();
+  }catch(e){ console.error('Erro no modo:', e); fin(); }
+}
+const fmt = ms=>{ const s=ms/1000, m=Math.floor(s/60); return (m?m+':':'') + (m?String(Math.floor(s%60)).padStart(2,'0'):Math.floor(s)) + ',' + Math.floor((ms%1000)/100); };
+
+function modoCrono(){
+  contaAtras(()=>{
+    capaOff();
+    const t0 = performance.now();
+    pintarAccion(`<div class="reloxo" id="rel">0,0</div><button class="btn" id="bParar">${ICO.stop}Parar</button>`);
+    timers.push(setInterval(()=>{ $('rel').textContent = fmt(performance.now()-t0); }, 100));
+    $('bParar').onclick = ()=>{ const ms=performance.now()-t0; limpar(); pitido(); fin(`Tempo: <b>${fmt(ms)} s</b>`); };
+  });
+}
+function modoTempo(){
+  const total = reto.val(n);
+  contaAtras(()=>{
+    capaOff();
+    const t0 = performance.now();
+    pintarAccion(`<div class="reloxo" id="rel">${total}</div><span class="estado">segundos</span><button class="btn sec" id="bParar">${ICO.stop}Parar</button>`);
+    let ultimoS = total;
+    timers.push(setInterval(()=>{
+      const q = Math.max(0, total - (performance.now()-t0)/1000), s = Math.ceil(q);
+      $('rel').textContent = s;
+      if(s!==ultimoS){ ultimoS=s; if(s<=3 && s>0) son(880,.1,'sine',.25); }
+      if(q<=0){ limpar(); son(1320,.6,'square',.25); fin('Tempo esgotado!'); }
+    }, 100));
+    $('bParar').onclick = ()=>{ limpar(); fin(); };
+  });
+}
+function modoNavette(){
+  const total = reto.val(n);
+  let k = 0, int = 4200;  // ms entre pitidos; baixa en cada viaxe
+  contaAtras(()=>{
+    const paso = ()=>{
+      k++; pitido();
+      capaOn(`<div class="peq">Viaxe</div><div class="grande pop">${k}<span style="font-size:.35em;opacity:.6">/${total}</span></div><div class="peq">Chega ao cono antes do seguinte pitido</div>`, k%2 ? '#2f7a57' : '#40916c');
+      if(k>=total){ espera(()=>{ capaOff(); son(1320,.5,'square',.22); fin('Navette completada!'); }, int); return; }
+      int = Math.max(2300, int-180);
+      espera(paso, int);
+    };
+    paso();
+  });
+}
+function modoLuces(){
+  const total = reto.val(n);
+  let k = 0, ant = null;
+  contaAtras(()=>{
+    const paso = ()=>{
+      if(k>=total){ capaOff(); son(1320,.5,'square',.22); fin('Luces rematadas!'); return; }
+      capaOn(`<div class="medio">…</div><div class="peq">Atentos ao centro</div>`, '#0c1511');
+      espera(()=>{
+        k++;
+        // Algo de azar pero sen tres iguais seguidas
+        let e = Math.random()<.5;
+        if(ant && ant.c===e && ant.v>=2) e=!e;
+        ant = (ant && ant.c===e) ? {c:e,v:ant.v+1} : {c:e,v:1};
+        son(e?520:780,.2,'sine',.3);
+        capaOn(`<div class="frecha pop">${e?ICO.left:ICO.right}</div><div class="medio">${e?'AZUL':'MOSTAZA'}</div><div class="peq">Luz ${k} de ${total}</div>`, e?'#3b82c4':'#e0a21b');
+        espera(paso, 1700 + Math.random()*1300);
+      }, 500 + Math.random()*700);
+    };
+    paso();
+  });
+}
+function modoReaccion(){
+  const total = reto.val(n);
+  let k = 0;
+  const saida = ()=>{
+    if(k>=total){ capaOff(); fanfarria(); fin('Saídas rematadas!'); return; }
+    k++;
+    capaOn(`<div class="medio">Preparados…</div><div class="peq">Saída ${k} de ${total} · sentados de costas</div>`, '#0c1511');
+    espera(()=>{
+      son(1400,.4,'square',.3);
+      capaOn(`<div class="grande pop">XA!</div>`, '#d94c7a');
+      espera(()=>{
+        capaOn(`<div class="medio">Volvede á liña</div><div class="peq">Quen tocou antes o cono?</div>`, '#15221c');
+        espera(saida, 4000);
+      }, 1500);
+    }, 1500 + Math.random()*3000);
+  };
+  saida();
+}
+function modoSemaforo(){
+  const total = reto.val(n);
+  const LUZ = [['CORRE!','#40916c',880],['CAMIÑA','#e0a21b',660],['ESTATUA!','#c0392b',330]];
+  let k = 0, ant = -1;
+  contaAtras(()=>{
+    const paso = ()=>{
+      if(k>=total){ capaOff(); son(1320,.5,'square',.22); fin('Semáforo apagado!'); return; }
+      k++;
+      let i; do{ i = Math.floor(Math.random()*3); }while(i===ant);
+      ant = i;
+      son(LUZ[i][2],.25,'sine',.3);
+      capaOn(`<div class="grande pop" style="font-size:min(20vw,22vh)">${LUZ[i][0]}</div><div class="peq">Cambio ${k} de ${total}</div>`, LUZ[i][1]);
+      espera(paso, 1800 + Math.random()*2200);
+    };
+    paso();
+  });
+}
+
+// ---------- Fin e gañador ----------
+function fin(msx){
+  fase='gañador';
+  const [a,b] = competidores();
+  pintarAccion(`${msx?`<span class="estado">${msx}</span>`:''}
+    <div class="gana"><span class="estado">Quen gañou?</span>
+    <button class="btn" data-g="${a}" style="background:${CORES_XOG[a]}">${ICO.trophy}${nomeDe(a)}</button>
+    <button class="btn" data-g="${b}" style="background:${CORES_XOG[b]}">${ICO.trophy}${nomeDe(b)}</button>
+    <button class="btn sec" data-g="e">${ICO.equal}Empate</button></div>`);
+  $('accion').querySelectorAll('[data-g]').forEach(bt=>bt.onclick=()=>{
+    const g = bt.dataset.g;
+    const gan = g==='e' ? [a,b] : [+g];
+    gan.forEach(x=>est.pts[x]++);
+    fanfarria(); confeti(gan.map(x=>CORES_XOG[x]));
+    est.quenda++; gardar(); pintarXogadores();
+    gan.forEach(x=>{ const el=$('x'+x); if(el){ el.classList.add('bump'); } });
+    fase='inicio';
+    pintarAccion(`<span class="estado">Rotan os roles. Lanza <b>${nomeDe(xogadorEn(0))}</b>!</span>`);
+  });
+}
+
+// ---------- Confeti ----------
+const cv = $('confeti'), cx = cv.getContext('2d');
+let parts = [], animando = false;
+function confeti(cores){
+  cv.width = innerWidth; cv.height = innerHeight;
+  const pal = cores.concat(['#3b82c4','#40916c','#e0a21b','#d94c7a','#f6f3ea']);
+  for(let i=0;i<160;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*200, y:innerHeight*.55, vx:(Math.random()-.5)*16, vy:-Math.random()*16-6,
+    r:Math.random()*8+4, c:pal[i%pal.length], a:Math.random()*6, va:(Math.random()-.5)*.4, v:1});
+  if(!animando){ animando=true; requestAnimationFrame(mover); }
+}
+function mover(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{ p.vy+=.45; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.a+=p.va; p.v-=.006;
+    cx.save(); cx.globalAlpha=Math.max(0,p.v); cx.translate(p.x,p.y); cx.rotate(p.a); cx.fillStyle=p.c; cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); cx.restore(); });
+  parts = parts.filter(p=>p.v>0 && p.y<cv.height+40);
+  if(parts.length) requestAnimationFrame(mover); else { animando=false; cx.clearRect(0,0,cv.width,cv.height); }
+}
+
+// ---------- Ferramentas ----------
+function pintarFerr(){
+  $('bSon').innerHTML = est.son ? ICO.vol : ICO.mute;
+  $('bTema').innerHTML = est.claro ? ICO.sun : ICO.moon;
+  document.body.classList.toggle('claro', est.claro);
+  $('bPantalla').innerHTML = ICO.max;
+  $('bLanzar').innerHTML = ICO.dice + 'Lanzar o dado';
+  $('bReiniciar').innerHTML = ICO.reset + 'Reiniciar marcador';
+}
+$('bSon').onclick = ()=>{ est.son=!est.son; gardar(); pintarFerr(); son(660,.08); };
+$('bTema').onclick = ()=>{ est.claro=!est.claro; gardar(); pintarFerr(); };
+$('bPantalla').onclick = ()=>{
+  try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  catch(e){ console.warn('Pantalla completa non dispoñible:', e); }
+};
+$('bReiniciar').onclick = ()=>{
+  if(fase==='correndo') return;
+  est.pts=[0,0,0,0]; est.quenda=0; gardar(); pintarXogadores();
+};
+$('bLanzar').onclick = lanzar;
+$('escena').onclick = lanzar;
+document.addEventListener('keydown', e=>{
+  if(e.target.isContentEditable) return;
+  if(e.code==='Space'){ e.preventDefault(); if(fase==='lanzado') comezar(); else lanzar(); }
+  if(e.key==='Escape' && capa.classList.contains('on')){ limpar(); capaOff(); fin(); }
+});
+
+// ---------- Inicio ----------
+pintarFerr(); pintarCats(); pintarXogadores(); pintarCor();
+$('cubo').style.transition='none'; amosarCara(6,false); void $('cubo').offsetWidth; $('cubo').style.transition='';
+</script>
+</body>
+</html>
